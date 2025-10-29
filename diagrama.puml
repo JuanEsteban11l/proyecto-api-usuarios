@@ -1,0 +1,40 @@
+@startuml diagrama
+title Diagrama API de Usuarios
+
+package "Routes" {
+  class UsuarioRoutes {
+    +POST /login
+    +GET /api/usuarios
+    +GET /api/usuarios/{id}
+    +POST /api/usuarios
+    +PUT /api/usuarios/{id}
+    +DELETE /api/usuarios/{id}
+  }
+}
+
+package "Controllers" {
+  class UsuarioController {
+    +authBasic()
+    +login()
+    +obtenerUsuarios()
+    +obtenerUsuarioPorId()
+    +crearUsuario()
+    +actualizarUsuario()
+    +eliminarUsuario()
+  }
+}
+
+package "Models" {
+  class UsuarioModel {
+    +getAll()
+    +getById()
+    +create()
+    +update()
+    +remove()
+  }
+}
+
+UsuarioRoutes --> UsuarioController : usa
+UsuarioController --> UsuarioModel : consulta / persiste
+
+@enduml

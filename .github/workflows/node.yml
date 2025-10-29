@@ -1,0 +1,40 @@
+name: Pipeline de CI/CD API de Usuarios
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    name: Construir y Probar
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Clonar Repositorio
+        uses: actions/checkout@v3
+
+      - name: Configurar Node.js v18
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+          cache: 'npm'
+
+      - name: Instalar Dependencias
+        run: npm ci
+
+      - name: Ejecutar Pruebas
+        run: npm test
+
+  deploy:
+    name: Desplegar (Simulación)
+    needs: build-and-test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Simular Despliegue
+        run: |
+          echo "Pruebas pasadas exitosamente"
+          echo "Iniciando simulación de despliegue"
+          echo "Configurando servidor"
+          echo "Preparando API"
+          echo "¡Despliegue simulado con éxito!"
