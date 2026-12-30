@@ -3,6 +3,7 @@ name: Pipeline de CI/CD API de Usuarios
 on:
   push:
     branches: [ main ]
+  pull_request:
 
 jobs:
   build-and-test:
@@ -11,12 +12,12 @@ jobs:
 
     steps:
       - name: Clonar Repositorio
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
 
-      - name: Configurar Node.js v18
-        uses: actions/setup-node@v3
+      - name: Configurar Node.js v22
+        uses: actions/setup-node@v4
         with:
-          node-version: '18'
+          node-version: '22'
           cache: 'npm'
 
       - name: Instalar Dependencias
@@ -28,6 +29,7 @@ jobs:
   deploy:
     name: Desplegar (Simulación)
     needs: build-and-test
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
 
     steps:

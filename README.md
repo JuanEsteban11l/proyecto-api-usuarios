@@ -6,7 +6,8 @@ API RESTful desarrollada con Node.js y Express para gestionar usuarios en memori
 - Node.js + Express para el servidor
 - Jest + Supertest para pruebas automatizadas
 - Autenticación básica HTTP
-- Datos almacenados en un array
+- Contraseñas guardadas como hash con bcrypt; ninguna respuesta las devuelve
+- Datos almacenados en un array: se reinician al apagar el servidor
 - El patrón de arquitectura usado es MVC, principalmente por su orden y separación de responsabilidades
 
 ## Instalación
@@ -29,7 +30,7 @@ API RESTful desarrollada con Node.js y Express para gestionar usuarios en memori
 
 Todas las rutas (excepto `/login`) requieren autenticación básica. Se debe enviar el header `Authorization: Basic <base64>` donde `<base64>` es la codificación en base64 de `email:password`.
 
-Ejemplo para el usuario por defecto:
+Ejemplo para el usuario de demostración:
 - Email: `juan@gmail.com`
 - Password: `1234`
 - Base64: `amFuQGdtYWlsLmNvbToxMjM0`
@@ -47,7 +48,7 @@ En Thunder Client, se puede usar la pestaña Auth > Basic y poner el email y pas
 			"password": "1234"
 		}
 		```
-	- No requiere autenticación. Verifica credenciales y devuelve el usuario si son correctas.
+	- No requiere autenticación. Verifica credenciales y devuelve el usuario, sin la contraseña, si son correctas.
 
 ### Usuarios (requiere autenticación básica)
 - **GET /api/usuarios**
@@ -72,6 +73,12 @@ En Thunder Client, se puede usar la pestaña Auth > Basic y poner el email y pas
 		```
 - **DELETE /api/usuarios/:id**
 	- Elimina un usuario por su ID.
+
+### Códigos de error
+- **400**: faltan datos o no son válidos
+- **401**: faltan las credenciales o son incorrectas
+- **404**: el usuario no existe
+- **409**: el email ya está registrado
 
 ## Ejemplo de uso en Thunder Client
 

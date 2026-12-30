@@ -1,20 +1,24 @@
 {
   "name": "proyecto-api",
   "version": "1.0.0",
-  "description": "",
+  "description": "API RESTful de usuarios con Node.js y Express",
   "main": "app.js",
   "directories": {
     "test": "tests"
   },
   "scripts": {
-    "test": "jest"
+    "test": "jest",
+    "start": "node app.js"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "express": "^5.1.0",
-    "jest": "^30.2.0",
-    "supertest": "^7.1.4"
+    "bcryptjs": "^3.0.3",
+    "express": "^5.1.0"
+  },
+  "devDependencies": {
+    "jest": "^30.5.2",
+    "supertest": "^7.3.2"
   }
 }
