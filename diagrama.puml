@@ -28,6 +28,7 @@ package "Models" {
   class UsuarioModel {
     +getAll()
     +getById()
+    +verificarCredenciales()
     +create()
     +update()
     +remove()

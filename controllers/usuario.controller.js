@@ -1,14 +1,21 @@
 const usuarioModel = require("../models/usuario.model");
 
+// Los errores previstos traen su código (400, 409). Cualquier otro lo gestiona Express como error 500.
+function responderError(err, res) {
+  if (!err.estado) throw err;
+  res.status(err.estado).json({ mensaje: err.message });
+}
+
 // Middleware de autenticación básica
-exports.authBasic = (req, res, next) => {
+exports.authBasic = async (req, res, next) => {
   const auth = req.headers['authorization'];
   if (!auth || !auth.startsWith('Basic ')) {
     return res.status(401).json({ mensaje: 'Falta autenticación' });
   }
-  const base64 = auth.split(' ')[1];
-  const [email, password] = Buffer.from(base64, 'base64').toString().split(':');
-  const usuario = usuarioModel.getAll().find(u => u.email === email && u.password === password);
+  const credenciales = Buffer.from(auth.slice('Basic '.length), 'base64').toString();
+  // Se separa solo en el primer ":", porque la contraseña puede contener otros
+  const corte = credenciales.indexOf(':');
+  const usuario = await usuarioModel.verificarCredenciales(credenciales.slice(0, corte), credenciales.slice(corte + 1));
   if (!usuario) {
     return res.status(401).json({ mensaje: 'Credenciales inválidas' });
   }
@@ -17,9 +24,9 @@ exports.authBasic = (req, res, next) => {
 };
 
 // Ruta de login
-exports.login = (req, res) => {
-  const { email, password } = req.body;
-  const usuario = usuarioModel.getAll().find(u => u.email === email && u.password === password);
+exports.login = async (req, res) => {
+  const { email, password } = req.body ?? {};
+  const usuario = await usuarioModel.verificarCredenciales(email, password);
   if (!usuario) {
     return res.status(401).json({ mensaje: 'Credenciales inválidas' });
   }
@@ -43,26 +50,27 @@ exports.obtenerUsuarioPorId = (req, res) => {
 };
 
 // Crear un nuevo usuario
-exports.crearUsuario = (req, res) => {
+exports.crearUsuario = async (req, res) => {
   try {
-    const nuevoUsuario = usuarioModel.create(req.body);
+    const nuevoUsuario = await usuarioModel.create(req.body ?? {});
     res.status(201).json({ mensaje: "Usuario agregado correctamente", usuario: nuevoUsuario });
   } catch (err) {
-    res.status(400).json({ mensaje: err.message });
+    responderError(err, res);
   }
 };
 
 // Actualizar un usuario
 exports.actualizarUsuario = (req, res) => {
   const id = parseInt(req.params.id);
-  const { nombre, email } = req.body;
-  const usuario = usuarioModel.update(id, { nombre, email });
-
-  if (!usuario) {
-    return res.status(404).json({ mensaje: "Usuario no encontrado" });
+  try {
+    const usuario = usuarioModel.update(id, req.body ?? {});
+    if (!usuario) {
+      return res.status(404).json({ mensaje: "Usuario no encontrado" });
+    }
+    res.json({ mensaje: "Usuario actualizado correctamente", usuario });
+  } catch (err) {
+    responderError(err, res);
   }
-
-  res.json({ mensaje: "Usuario actualizado correctamente", usuario });
 };
 
 // Eliminar un usuario
